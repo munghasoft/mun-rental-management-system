@@ -1,0 +1,61 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class Invoice extends Model
+{
+    //
+
+    protected $fillable = [
+        'tenant_id',
+        'unit_id',
+        'invoice_number',
+        'billing_month',
+        'billing_year',
+        'rent_amount',
+        'water_amount',
+        'garbage_fee',
+        'security_fee',
+        'other_charges',
+        'total_amount',
+        'amout_paid',
+        'balance_due',
+        'due_date',
+        'status',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'billing_month' => 'integer',
+            'billing_year' => 'integer',
+            'rent_amount' => 'decimal:2',
+            'water_amount' => 'decimal:2',
+            'garbage_fee' => 'decimal:2',
+            'security_fee' => 'decimal:2',
+            'ohther_charges' => 'decimal:2',
+            'total_amount' => 'decimal:2',
+            'amount_paid' => 'decimal:2',
+            'balance_due' => 'decimal:2',
+            'due_date' => 'decimal:2',
+        ];
+    }
+
+    public function organization(): BelongsTo
+    {
+        return $this->belongsTo(Organization::class);
+    }
+
+    public function tenant(): BelongsTo
+    {
+        return $this->belongsTo(Tenant::class);
+    }
+
+    public function unit(): BelongsTo
+    {
+        return $this->belongsTo(Unit::class);
+    }
+}

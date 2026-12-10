@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Override;
 
 class Tenant extends Model
@@ -42,5 +43,15 @@ class Tenant extends Model
     public function unit(): BelongsTo
     {
         return $this->belongsTo(Unit::class);
+    }
+
+    public function tenancies(): HasMany
+    {
+        return $this->hasMany(Tenancy::class);
+    }
+
+    public function documents(): HasMany
+    {
+        return $this->hasMany(TenantDocument::class);
     }
 }

@@ -40,4 +40,28 @@ class Unit extends Model
     {
         return $this->hasMany(Tenant::class);
     }
+    public function tenancies(): HasMany
+    {
+        return $this->hasMany(Tenant::class);
+    }
+
+    public function meterReadingAllocations(): HasMany
+    {
+        return $this->hasMany(MeterReading::class);
+    }
+
+    public function meters(): HasMany
+    {
+        return $this->hasMany(Meter::class);
+    }
+
+    public function inspections(): HasMany
+    {
+        return $this->hasMany(PropertyInspection::class);
+    }
+
+    public function utilityBillAllocations(): HasMany
+    {
+        return $this->hasMany(UtilityBillAllocation::class);
+    }
 }

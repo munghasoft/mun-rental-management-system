@@ -1,0 +1,17 @@
+
+{
+    "compilerOptions": {
+        "checkJs": false,
+        "jsx": "react-jsx",
+        "module": "ESNext",
+        "moduleResolution": "bundler",
+        "paths": {
+            "@/*": ["./resources/js/*"],
+            "ziggy-js": ["./vendor/tightenco/ziggy"]
+        }
+    },
+    "include": [
+        "resources/js/**/*.js",
+        "resources/js/**/*.jsx"
+    ]
+}

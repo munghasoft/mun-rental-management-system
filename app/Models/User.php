@@ -6,6 +6,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class User extends Authenticatable
 {
@@ -44,5 +45,25 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    public function userAssignments(): HasMany
+    {
+        return $this->hasMany(PropertyUserAssignment::class);
+    }
+
+    public function assignmentsCreated(): HasMany
+    {
+        return $this->hasMany(PropertyUserAssignment::class, 'assigned_by');
+    }
+
+    public function subscriptionPaymentsRecorded(): HasMany
+    {
+        return $this->hasMany(SubscriptionPayment::class, 'recorded_by');
+    }
+
+    public function subscriptionPaymentsVerified(): HasMany
+    {
+        return $this->hasMany(SubscriptionPayment::class, 'verified_by');
     }
 }

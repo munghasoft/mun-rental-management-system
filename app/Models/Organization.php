@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Organization extends Model
 {
@@ -21,5 +23,75 @@ class Organization extends Model
         return [
             'sms_credits' => 'integer',
         ];
+    }
+
+    public function expenseCategories(): HasMany
+    {
+        return $this->hasMany(ExpenseCategory::class);
+    }
+
+    public function propertyFinancialSummaries(): HasMany
+    {
+        return $this->hasMany(PropertyFinancialSummary::class);
+    }
+
+    public function financialSummaries(): HasMany
+    {
+        return $this->hasMany(OrganizationFinancialSummary::class);
+    }
+
+    public function utilityBills(): HasMany
+    {
+        return $this->hasMany(PropertyUtilityBill::class);
+    }
+
+    public function utilityBillAllocations(): HasMany
+    {
+        return $this->hasMany(UtilityBillAllocation::class);
+    }
+
+    public function userAssignments(): HasMany
+    {
+        return $this->hasMany(PropertyUserAssignment::class);
+    }
+
+    public function subscriptions(): HasMany
+    {
+        return $this->hasMany(OrganizationSubscription::class);
+    }
+
+    public function currentSubscription(): HasOne
+    {
+        return $this->hasOne(OrganizationSubscription::class)->latestOfMany();
+    }
+
+    public function subscriptionPayments(): HasMany
+    {
+        return $this->hasMany(SubscriptionPayment::class);
+    }
+
+    public function owners(): HasMany
+    {
+        return $this->hasMany(Owner::class);
+    }
+
+    public function smsCreditTransactions(): HasMany
+    {
+        return $this->hasMany(SmsCreditTransaction::class);
+    }
+
+    public function smsTemplates(): HasMany
+    {
+        return $this->hasMany(SmsTemplate::class);
+    }
+
+    public function settings(): HasOne
+    {
+        return $this->hasOne(OrganizationSetting::class);
+    }
+
+    public function uraTaxReports(): HasMany
+    {
+        return $this->hasMany(UraTaxReport::class);
     }
 }

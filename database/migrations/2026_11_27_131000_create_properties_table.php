@@ -22,7 +22,10 @@ return new class extends Migration
             $table->decimal('water_unit_rate', 15, 2)->default(0);
             
             $table->timestamps();
+
             $table->index(['organization_id', 'name']);
+            
+            $table->unique(['organization_id', 'id'],'properties_org_id_unique');
         });
     }
 

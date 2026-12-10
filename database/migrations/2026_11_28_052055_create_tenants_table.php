@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
 
             $table->foreignId('organization_id')->constrained('organizations')->restrictOnDelete()->cascadeOnUpdate();
-            $table->foreignId('unit_id')->constrained('units')->restrictOnDelete()->cascadeOnUpdate();
+            $table->unsignedBigInteger('unit_id');
 
             $table->string('full_name', 150);
             $table->string('phone', 20);
@@ -33,6 +33,18 @@ return new class extends Migration
 
             $table->index(['organization_id', 'is_active']);
             $table->index(['unit_id', 'is_active']);
+            $table->unique(
+                ['organization_id', 'id'],
+                'tenants_org_id_unique'
+            );
+
+            $table->foreign(
+            ['organization_id', 'unit_id'],
+            'tenants_org_unit_fk'
+        )->references(['organization_id', 'id'])
+            ->on('units')
+            ->restrictOnDelete()
+            ->cascadeOnUpdate();
 
         });
     }

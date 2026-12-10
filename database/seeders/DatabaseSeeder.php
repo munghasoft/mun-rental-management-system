@@ -15,9 +15,15 @@ class DatabaseSeeder extends Seeder
     {
         // User::factory(10)->create();
 
-        User::factory()->create([
+        User::firstOrCreate([
             'name' => 'Test User',
             'email' => 'test@example.com',
+        ]);
+
+        //Subscription plan seeder
+
+        $this->call([
+            SubscriptionPlanSeeder::class,
         ]);
     }
 }

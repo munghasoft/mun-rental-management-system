@@ -14,8 +14,8 @@ return new class extends Migration
         Schema::create('expenses', function (Blueprint $table) {
             $table->id();
             $table->foreignId('organization_id')->constrained('organizations')->restrictOnDelete()->cascadeOnUpdate();
-            $table->foreignId('property_id')->nullable()->constrained('properties')->restrictOnDelete()->cascadeOnUpdate();
-            $table->foreignId('recorded_by')->nullable()->constrained('users')->nulOnDelete()->cascadeOnUpdate();
+            $table->unsignedBigInteger('property_id')->nullable();
+            $table->foreignId('recorded_by')->nullable()->constrained('users')->nullOnDelete()->cascadeOnUpdate();
 
             $table->string('expense_number', 50);
             $table->string('category', 100);
@@ -46,6 +46,17 @@ return new class extends Migration
             $table->unique(['organization_id', 'expense_number']);
             $table->index(['organization_id', 'property_id', 'expense_date']);
             $table->index(['organization_id', 'category']);
+
+            $table->foreign(['organization_id', 'property_id'],'expenses_org_property_fk')
+                ->references(['organization_id', 'id'])
+                ->on('properties')
+                ->restrictOnDelete()
+                ->cascadeOnUpdate();
+
+            $table->unique(
+                ['organization_id', 'id'],
+                'expenses_org_id_unique'
+            );
         });
     }
 

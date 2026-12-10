@@ -4,11 +4,13 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Expense extends Model
 {
     //
     protected $fillable = [
+        'expense_category_id',
         'property_id',
         'recorded_by',
         'expense_number',
@@ -40,8 +42,18 @@ class Expense extends Model
         return $this->belongsTo(property::class);
     }
 
+    public function expenseCategory(): BelongsTo
+    {
+        return $this->belongsTo(ExpenseCategory::class);
+    }
+
     public function recorder(): BelongsTo
     {
         return $this->belongsTo(User::class, 'recorded_by');
+    }
+
+    public function payment(): HasMany
+    {
+        return $this->hasMany(ExpensePayment::class);
     }
 }

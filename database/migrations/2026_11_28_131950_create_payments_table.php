@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
 
             $table->foreignId('organization_id')->constrained('organizations')->restrictOnDelete()->cascadeOnUpdate();
-            $table->foreignId('tenant_id')->constrained('tenants')->restrictOnDelete()->cascadeOnUpdate();
+            $table->unsignedBigInteger('tenant_id');
             $table->foreignId('recorded_by')->nullable()->constrained('users')->nullOnDelete()->cascadeOnUpdate();
 
             $table->string('receipt_number', 50);
@@ -40,9 +40,24 @@ return new class extends Migration
             
             $table->timestamps();
 
+            // Ensure the tenant belongs to the same organization as the payment.
+
+            $table->foreign(
+                ['organization_id', 'tenant_id'],
+                'payments_org_tenant_fk'
+            )->references(['organization_id', 'id'])
+                ->on('tenants')
+                ->restrictOnDelete()
+                ->cascadeOnUpdate();
+
             $table->unique(['organization_id', 'receipt_number']);
             $table->index(['organization_id', 'tenant_id', 'paid_at',]);
             $table->index(['organization_id', 'status']);
+
+            $table->unique(
+                ['organization_id', 'id'],
+                'payments_org_id_unique'
+            );
         });
     }
 

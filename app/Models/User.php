@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class User extends Authenticatable
 {
@@ -52,6 +53,11 @@ class User extends Authenticatable
         return $this->hasMany(PropertyUserAssignment::class);
     }
 
+    public function ownerAccesses(): HasMany
+    {
+        return $this->hasMany(OwnerUserAccess::class);
+    }
+
     public function assignmentsCreated(): HasMany
     {
         return $this->hasMany(PropertyUserAssignment::class, 'assigned_by');
@@ -65,5 +71,18 @@ class User extends Authenticatable
     public function subscriptionPaymentsVerified(): HasMany
     {
         return $this->hasMany(SubscriptionPayment::class, 'verified_by');
+    }
+
+    public function organizations(): BelongsToMany
+    {
+        return $this->belongsToMany(Organization::class)
+            ->withPivot([
+                'id',
+                'role',
+                'status',
+                'invited_by',
+                'joined_at',
+            ])
+            ->withTimestamps();
     }
 }

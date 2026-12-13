@@ -17,6 +17,7 @@ class SubscriptionPlan extends Model
         'max_units',
         'max_users',
         'monthly_price',
+        'yearly_price',
         'setup_fee',
         'free_sms_per_month',
         'features',

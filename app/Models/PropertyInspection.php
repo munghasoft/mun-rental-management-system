@@ -41,7 +41,7 @@ class PropertyInspection extends Model
 
     public function property(): BelongsTo
     {
-        return $this->belongsTo(property::class);
+        return $this->belongsTo(Property::class);
     }
 
     public function unit(): BelongsTo

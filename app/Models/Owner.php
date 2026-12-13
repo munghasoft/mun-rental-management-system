@@ -28,4 +28,9 @@ class Owner extends Model
     {
         return $this->hasMany(PropertyOwner::class);
     }
+
+    public function userAccesses(): HasMany
+    {
+        return $this->hasMany(OwnerUserAccess::class);
+    }
 }

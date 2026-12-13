@@ -26,7 +26,7 @@ class SubscriptionPlanSeeder extends Seeder
                 'monthly_price' => 50000,
                 'yearly_price' => 500000,
                 'setup_fee' => 50000,
-                'free_sms_per_month' => 50,
+                'free_sms_per_month' => 40,
 
                 'features' => [
                     'rent_ledger',
@@ -48,7 +48,7 @@ class SubscriptionPlanSeeder extends Seeder
                 'monthly_price' => 120000,
                 'yearly_price' => 1200000,
                 'setup_fee' => 100000,
-                'free_sms_per_month' => 120,
+                'free_sms_per_month' => 90,
 
                 'features' => [
                     'rent_ledger',
@@ -64,14 +64,14 @@ class SubscriptionPlanSeeder extends Seeder
             [
                 'name' => 'Scale',
                 'slug' => 'scale',
-                'description' => 'Conprehensive management for larger property portfolios.',
+                'description' => 'Comprehensive management for larger property portfolios.',
                 'min_units' => 31,
                 'max_units' => 50,
                 'max_users' => 6,
                 'monthly_price' => 250000,
                 'yearly_price' => 2500000,
-                'setup_fee' => 250000,
-                'free_sms_per_month' => 250,
+                'setup_fee' => 200000,
+                'free_sms_per_month' => 200,
 
                 'features' => [
                     'rent_ledger',
@@ -90,14 +90,14 @@ class SubscriptionPlanSeeder extends Seeder
             [
                 'name' => 'Enterprise',
                 'slug' => 'enterprise',
-                'description' => 'Conplete property management for larger property portfolios and agencies.',
+                'description' => 'Complete property management for larger property portfolios and agencies.',
                 'min_units' => 51,
-                'max_units' => null,
-                'max_users' => null,
+                'max_units' => 99,
+                'max_users' => 10,
                 'monthly_price' => 350000,
                 'yearly_price' => 3500000,
-                'setup_fee' => 450000,
-                'free_sms_per_month' => 500,
+                'setup_fee' => 250000,
+                'free_sms_per_month' => 300,
 
                 'features' => [
                     'rent_ledger',
@@ -117,14 +117,14 @@ class SubscriptionPlanSeeder extends Seeder
             [
                 'name' => 'Corporate',
                 'slug' => 'corporate',
-                'description' => 'Custom solutions for organizations managing multiple property portfolios.',
-                'min_units' => 1,
+                'description' => 'Premium property management for large organizations, starting at UGX 600,000 per month. Larger portfolios receive custom quotations.',
+                'min_units' => 100,
                 'max_units' => null,
                 'max_users' => null,
-                'monthly_price' => null,
-                'yearly_price' => null,
-                'setup_fee' => 0,
-                'free_sms_per_month' => 0,
+                'monthly_price' => 600000,
+                'yearly_price' => 6000000,
+                'setup_fee' => 500000,
+                'free_sms_per_month' => 600,
 
                 'features' => [
                     'rent_ledger',

@@ -97,6 +97,13 @@ class OnboardingController extends Controller
             return $organization;
         });
 
+        // Save the newly created organization as the current organization.
+        
+        $request->session()->put(
+            'current_organization_id',
+            $organization->id
+        );
+
         // redirect to the subscription page with a success message
 
         return to_route('subscription.plans.index')

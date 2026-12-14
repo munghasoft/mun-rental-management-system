@@ -11,20 +11,36 @@ Route::get('/', function () {
 
 Route::middleware(['auth'])->group(function () {
 
-    // Organization onboarding
-    
-    Route::get('organization/onboarding', [OnboardingController::class, 'create'])->name('organization.onboarding');
+    // Organization onboarding does not require an existing organization.
 
-    // handle the form submission
-    Route::post('organization/onboarding', [OnboardingController::class, 'store'])->name('organization.onboarding.store');
+    Route::get('organization/onboarding', [OnboardingController::class, 'create'])
+        ->name('organization.onboarding');
 
-    // Subscription Plan
-    Route::get('subscription/plans', [SubscriptionPlanController::class, 'index'])->name('subscription.plans.index');
+    Route::post('organization/onboarding', [OnboardingController::class, 'store'])
+        ->name('organization.onboarding.store');
 
-    // Dashboard
-    Route::get('dashboard', function () {
-        return Inertia::render('dashboard');
-    })->name('dashboard');
+
+    // Routes requiring an authenticated user and an active organization.
+
+    Route::middleware(['organization.context'])->group(function () {
+
+        // Route to display the list of subscription plans.
+
+        Route::get('subscription/plans', [SubscriptionPlanController::class, 'index'])
+            ->name('subscription.plans.index');
+
+        // Route to handle the creation of a new subscription plan.
+
+        Route::post('subscription/plans', [SubscriptionPlanController::class, 'store'])     ->name('subscription.plans.store');
+
+        // Dashboard.
+
+        Route::get('dashboard', function () {
+            return Inertia::render('dashboard');
+        })->name('dashboard');
+
+    });
+
 });
 
 require __DIR__.'/settings.php';

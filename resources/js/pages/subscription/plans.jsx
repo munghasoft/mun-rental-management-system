@@ -1,4 +1,4 @@
-import { Head } from '@inertiajs/react';
+import { Head, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 
 // Convert database feature identifiers into readable descriptions.
@@ -51,6 +51,10 @@ function formatPrice(price) {
 }
 
 function Plans({ plans = [] }) {
+    
+    // Get the current organization from the page props.
+
+    const { currentOrganization } = usePage().props;
 
     // Stores the selected billing option.
     const [billingCycle, setBillingCycle] = useState('monthly');
@@ -92,6 +96,14 @@ function Plans({ plans = [] }) {
                         <h1 className="text-2xl font-bold text-white sm:text-3xl lg:text-4xl">
                             Choose Your Subscription Plan
                         </h1>
+
+                        {/* Display the current organization name if available */}
+
+                        {currentOrganization && (
+                            <h3 className="mt-3 text-lg font-semibold text-teal-400">
+                                For: {currentOrganization.name}
+                            </h3>
+                        )}
 
                         <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-slate-300 sm:text-base">
                             Choose a subscription plan that matches your

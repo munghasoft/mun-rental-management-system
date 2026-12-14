@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\OrganizationContext;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -10,17 +11,11 @@ class HandleInertiaRequests extends Middleware
 {
     /**
      * The root template that's loaded on the first page visit.
-     *
-     * @see https://inertiajs.com/server-side-setup#root-template
-     *
-     * @var string
      */
     protected $rootView = 'app';
 
     /**
-     * Determines the current asset version.
-     *
-     * @see https://inertiajs.com/asset-versioning
+     * Get the Inertia version.
      */
     public function version(Request $request): ?string
     {
@@ -28,23 +23,40 @@ class HandleInertiaRequests extends Middleware
     }
 
     /**
-     * Define the props that are shared by default.
-     *
-     * @see https://inertiajs.com/shared-data
-     *
-     * @return array<string, mixed>
+     * Share data with all Inertia pages.
      */
     public function share(Request $request): array
     {
+        // Generate a random inspirational quote.
         [$message, $author] = str(Inspiring::quotes()->random())->explode('-');
 
+        // Get the currently authenticated user.
+        $user = $request->user();
+
+        // First check whether organization middleware already resolved it.
+        $organization = $request->attributes->get('currentOrganization');
+
+        // If it has not been resolved yet, use our OrganizationContext service.
+        if (!$organization && $user) {
+            $organization = app(OrganizationContext::class)->resolve($user);
+        }
+
         return array_merge(parent::share($request), [
-            ...parent::share($request),
             'name' => config('app.name'),
-            'quote' => ['message' => trim($message), 'author' => trim($author)],
-            'auth' => [
-                'user' => $request->user(),
+
+            'quote' => [
+                'message' => trim($message),
+                'author' => trim($author),
             ],
+
+            'auth' => [
+                'user' => $user,
+            ],
+
+            'currentOrganization' => $organization ? [
+                'id' => $organization->id,
+                'name' => $organization->name,
+            ] : null,
         ]);
     }
 }

@@ -1,7 +1,7 @@
-
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
+
 import {
     Sidebar,
     SidebarContent,
@@ -11,47 +11,126 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
+
 import { Link } from '@inertiajs/react';
 import AppLogo from './app-logo';
 
-const mainNavItems = [
+const mainNavGroups = [
     {
-        title: 'Dashboard',
-        url: '/dashboard',
-        icon: 'bx-grid-alt',
+        title: 'Overview',
+        items: [
+            {
+                title: 'Dashboard',
+                url: '/dashboard',
+                icon: 'bx-grid-alt',
+            },
+        ],
+    },
+    {
+        title: 'Property Management',
+        items: [
+            {
+                title: 'Properties',
+                url: '/properties',
+                icon: 'bx-buildings',
+            },
+            {
+                title: 'Units',
+                url: '/units',
+                icon: 'bx-door-open',
+            },
+            {
+                title: 'Owners',
+                url: '/owners',
+                icon: 'bx-user',
+            },
+        ],
+    },
+    {
+        title: 'Tenants & Leasing',
+        items: [
+            {
+                title: 'Tenants',
+                url: '/tenants',
+                icon: 'bx-group',
+            },
+            {
+                title: 'Tenancies',
+                url: '/tenancies',
+                icon: 'bx-file',
+            },
+        ],
+    },
+    {
+        title: 'Finance',
+        items: [
+            {
+                title: 'Invoices',
+                url: '/invoices',
+                icon: 'bx-receipt',
+            },
+            {
+                title: 'Payments',
+                url: '/payments',
+                icon: 'bx-wallet',
+            },
+            {
+                title: 'Expenses',
+                url: '/expenses',
+                icon: 'bx-money',
+            },
+            {
+                title: 'Utilities',
+                url: '/utilities',
+                icon: 'bx-water',
+            },
+        ],
+    },
+    {
+        title: 'Insights',
+        items: [
+            {
+                title: 'Reports',
+                url: '/reports',
+                icon: 'bx-bar-chart-alt-2',
+            },
+        ],
     },
 ];
 
-const footerNavItems = [
-    {
-        title: 'Repository',
-        url: 'https://github.com/laravel/react-starter-kit',
-        icon: 'bx-folder',
-    },
-    {
-        title: 'Documentation',
-        url: 'https://laravel.com/docs/starter-kits',
-        icon: 'bx-book-open',
-    },
-];
+const footerNavItems = [];
 
 export function AppSidebar() {
     return (
         <Sidebar collapsible="icon" variant="inset">
-            <SidebarHeader>
-                <SidebarMenu>
-                    <SidebarMenuItem>
-                        <SidebarMenuButton size="lg" asChild>
-                            <Link href="/dashboard" prefetch>
-                                <AppLogo />
-                            </Link>
-                        </SidebarMenuButton>
-                    </SidebarMenuItem>
-                </SidebarMenu>
+            <SidebarHeader className="border-b border-sidebar-border px-3 py-3">
+                <div className="flex items-center justify-between gap-2">
+                    <SidebarMenu className="min-w-0 flex-1">
+                        <SidebarMenuItem>
+                            <SidebarMenuButton size="lg" asChild>
+                                <Link href="/dashboard" prefetch>
+                                    <AppLogo />
+                                </Link>
+                            </SidebarMenuButton>
+                        </SidebarMenuItem>
+                    </SidebarMenu>
+
+                    {/* Mobile sidebar close button */}
+                    <button
+                        type="button"
+                        onClick={() =>
+                            window.dispatchEvent(new Event('mobile-navigation'))
+                        }
+                        className="flex size-9 shrink-0 items-center justify-center rounded-lg text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-white md:hidden"
+                        aria-label="Close navigation menu"
+                    >
+                        <i className="bx bx-x text-2xl" />
+                    </button>
+                </div>
             </SidebarHeader>
 
-            <SidebarContent>
-                <NavMain items={mainNavItems} />
+            <SidebarContent className="sidebar-navigation-scrollbar">
+                <NavMain groups={mainNavGroups} />
             </SidebarContent>
 
             <SidebarFooter>
@@ -59,6 +138,7 @@ export function AppSidebar() {
                     items={footerNavItems}
                     className="mt-auto"
                 />
+
                 <NavUser />
             </SidebarFooter>
         </Sidebar>

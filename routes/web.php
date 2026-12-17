@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use App\Http\Controllers\organization\OnboardingController;
 use App\Http\Controllers\subscription\SubscriptionPlanController;
+use App\Http\Controllers\PropertyController;
 
 Route::get('/', function () {
     return Inertia::render('welcome');
@@ -33,11 +34,21 @@ Route::middleware(['auth'])->group(function () {
 
         Route::post('subscription/plans', [SubscriptionPlanController::class, 'store'])     ->name('subscription.plans.store');
 
-        // Dashboard.
+        // subscription access middleware ensures that only organizations with an active subscription or valid trial can access the dashboard.
 
-        Route::get('dashboard', function () {
-            return Inertia::render('dashboard');
-        })->name('dashboard');
+        Route::middleware(['subscription.access'])->group( function () {
+
+            // Dashboard route accessible only to organizations with an active subscription or valid trial.
+
+            Route::get('dashboard', function () {
+                return Inertia::render('dashboard');
+            })->name('dashboard');
+
+            // Resource route for managing properties, accessible only to organizations with an active subscription or valid trial.
+
+            Route::resource('properties', PropertyController::class);
+
+        });
 
     });
 

@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\OrganizationContextMiddleware;
+use App\Http\Middleware\SubscriptionAccessMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -15,10 +16,11 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
 
-        // Register our organization context middleware.
+        // register our custom middleware aliases for organization context and subscription access.
 
         $middleware->alias([
             'organization.context' => OrganizationContextMiddleware::class,
+            'subscription.access' => SubscriptionAccessMiddleware::class,
         ]);
 
         // Keep the existing web middleware.

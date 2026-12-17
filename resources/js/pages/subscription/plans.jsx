@@ -1,4 +1,4 @@
-import { Head, usePage } from '@inertiajs/react';
+import { Head,router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 
 // Convert database feature identifiers into readable descriptions.
@@ -54,13 +54,17 @@ function Plans({ plans = [] }) {
     
     // Get the current organization from the page props.
 
-    const { currentOrganization } = usePage().props;
+    const {currentOrganization, errors = {},} = usePage().props;
 
     // Stores the selected billing option.
     const [billingCycle, setBillingCycle] = useState('monthly');
 
     // Stores the plan the user has selected on this page.
     const [selectedPlanId, setSelectedPlanId] = useState(null);
+
+    // Tracks whether Laravel is processing the selected plan.
+
+    const [processing, setProcessing] = useState(false);
 
     // Protect the page if the plans prop is not an array.
     const availablePlans = Array.isArray(plans) ? plans : [];
@@ -76,6 +80,33 @@ function Plans({ plans = [] }) {
             ? selectedPlan.monthly_price
             : selectedPlan.yearly_price
         : null;
+
+
+    // Submit the selected subscription plan to Laravel.
+
+    function handlePlanSubmission() {
+
+        // Do not submit if the user has not selected a plan.
+
+        if (!selectedPlanId) {
+            return;
+        }
+
+        // Send the selected plan and billing cycle to Laravel.
+
+        router.post(
+            route('subscription.plans.store'),
+            {
+                subscription_plan_id: selectedPlanId,
+                billing_cycle: billingCycle,
+            },
+            {
+                onStart: () => setProcessing(true),
+
+                onFinish: () => setProcessing(false),
+            }
+        );
+    }
 
     return (
         <>
@@ -434,6 +465,31 @@ function Plans({ plans = [] }) {
                                 Your selection is not yet activated. Continue
                                 through the subscription process to start your trial.
                             </p>
+
+
+                            {/* Display Laravel validation errors */}
+
+                            {errors.subscription_plan_id && (
+                                <p className="mt-3 text-sm text-red-400">
+                                    {errors.subscription_plan_id}
+                                </p>
+                            )}
+
+                            {errors.billing_cycle && (
+                                <p className="mt-2 text-sm text-red-400">
+                                    {errors.billing_cycle}
+                                </p>
+                            )}
+
+                            {/* Continue to start the free trial */}
+                            <button
+                                type="button"
+                                onClick={handlePlanSubmission}
+                                disabled={processing}
+                                className="mt-5 min-h-12 w-full rounded-lg bg-[#0F766E] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-60"
+                            >
+                                {processing ? 'Starting your free trial...' : 'Continue and Start Free Trial'}
+                            </button>
 
                         </div>
 

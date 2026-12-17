@@ -1,4 +1,3 @@
-
 import {
     SidebarGroup,
     SidebarGroupLabel,
@@ -6,33 +5,52 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
+
 import { Link, usePage } from '@inertiajs/react';
 
-export function NavMain({ items = [] }) {
+export function NavMain({ groups = [] }) {
+    
     const page = usePage();
 
     return (
-        <SidebarGroup className="px-2 py-0">
-            <SidebarGroupLabel>Platform</SidebarGroupLabel>
+        <>
+            {groups.map((group) => (
+                <SidebarGroup key={group.title} className="px-2 py-0">
+                    <SidebarGroupLabel>
+                        {group.title}
+                    </SidebarGroupLabel>
 
-            <SidebarMenu>
-                {items.map((item) => (
-                    <SidebarMenuItem key={item.title}>
-                        <SidebarMenuButton
-                            asChild
-                            isActive={item.url === page.url}
-                        >
-                            <Link href={item.url} prefetch>
-                                {item.icon && (
-                                    <i className={`bx ${item.icon} text-xl`} />
-                                )}
+                    <SidebarMenu>
+                        {group.items.map((item) => {
+                            const isActive =
+                                page.url === item.url ||
+                                (item.url !== '/dashboard' &&
+                                    page.url.startsWith(`${item.url}/`));
 
-                                <span>{item.title}</span>
-                            </Link>
-                        </SidebarMenuButton>
-                    </SidebarMenuItem>
-                ))}
-            </SidebarMenu>
-        </SidebarGroup>
+                            return (
+                                <SidebarMenuItem key={item.title}>
+                                    <SidebarMenuButton 
+                                        asChild 
+                                        isActive={isActive}
+                                        tooltip={item.title}
+                                        className="relative z-10 min-w-0 cursor-pointer"
+                                    >
+                                        <Link href={item.url} prefetch>
+                                            {item.icon && (
+                                                <i
+                                                    className={`bx ${item.icon} text-xl`}
+                                                />
+                                            )}
+
+                                            <span>{item.title}</span>
+                                        </Link>
+                                    </SidebarMenuButton>
+                                </SidebarMenuItem>
+                            );
+                        })}
+                    </SidebarMenu>
+                </SidebarGroup>
+            ))}
+        </>
     );
 }

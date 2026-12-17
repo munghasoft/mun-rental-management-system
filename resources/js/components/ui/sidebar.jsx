@@ -253,7 +253,7 @@ Sidebar.displayName = 'Sidebar';
 
 const SidebarTrigger = React.forwardRef(
     ({ className, onClick, ...props }, ref) => {
-        const { toggleSidebar } = useSidebar();
+        const { toggleSidebar, state, isMobile } = useSidebar();
 
         return (
             <Button
@@ -261,14 +261,28 @@ const SidebarTrigger = React.forwardRef(
                 data-sidebar="trigger"
                 variant="ghost"
                 size="icon"
-                className={cn('h-7 w-7', className)}
+                className={cn(
+                    'h-9 w-9 text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-white',
+                    className
+                )}
                 onClick={(event) => {
                     onClick?.(event);
                     toggleSidebar();
                 }}
                 {...props}
             >
-                <i className="bx bx-sidebar" />
+                {isMobile ? (
+                    <i className="bx bx-menu text-2xl" />
+                ) : (
+                    <i
+                        className={`bx ${
+                            state === 'expanded'
+                                ? 'bx-chevrons-left'
+                                : 'bx-chevrons-right'
+                        } text-xl`}
+                    />
+                )}
+
                 <span className="sr-only">Toggle Sidebar</span>
             </Button>
         );

@@ -31,7 +31,7 @@ class SubscriptionPlanController extends Controller
     }
 
     public function store(Request $request): RedirectResponse
-{
+    {
         // 1. Validate the information submitted by React.
 
         $validated = $request->validate([
@@ -62,23 +62,34 @@ class SubscriptionPlanController extends Controller
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            // 5. Check whether this organization already has an active subscription
-            // or an unexpired trial.
-            
+            // 5. Check if the organization already has an active subscription or running trial.
+
             $existingSubscription = $lockedOrganization->subscriptions()
                 ->where(function ($query) {
+
+                    // An active subscription already exists.
+
                     $query->where('status', 'active')
+
+                        // Or the organization has a running free trial.
+
                         ->orWhere(function ($trialQuery) {
                             $trialQuery->where('status', 'trialing')
                                 ->where('trial_ends_at', '>', now());
+                        })
+
+                        // Or the organization is still within its payment grace period.
+
+                        ->orWhere(function ($graceQuery) {
+                            $graceQuery->where('status', 'past_due')
+                                ->where('grace_ends_at', '>', now());
                         });
-                })
-                ->exists();
+                })->exists();
 
             if ($existingSubscription) {
                 throw ValidationException::withMessages([
                     'subscription_plan_id' =>
-                        'Your organization already has an active subscription or running trial.',
+                    'Your organization already has an active subscription or running trial.',
                 ]);
             }
 
@@ -91,7 +102,7 @@ class SubscriptionPlanController extends Controller
             if (!$plan) {
                 throw ValidationException::withMessages([
                     'subscription_plan_id' =>
-                        'The selected subscription plan is unavailable.',
+                    'The selected subscription plan is unavailable.',
                 ]);
             }
 

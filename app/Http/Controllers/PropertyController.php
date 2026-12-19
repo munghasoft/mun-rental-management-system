@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Property;
 use App\Models\Organization;
 use App\Models\User;
+use App\Models\Owner;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Database\QueryException;
@@ -196,12 +197,65 @@ abort_unless($user instanceof User, 403);
      */
     public function show(Request $request, int $property)
     {
+        // Find the property belonging to the current organization.
         $property = $this->findProperty($request, $property);
 
+        // Count the units belonging to this property.
         $property->loadCount('units');
 
+        // Load the ownership records and the actual owner details.
+        $property->load('owners.owner');
+
+        // Get the currently authenticated user.
+        $user = $request->user();
+
+        abort_unless($user instanceof User, 403);
+
+        // Get the organization currently selected by the user.
+        $organization = $this->currentOrganization($request);
+
+        // Find the user's active membership in this organization.
+        $membership = $user->organizations()
+            ->where('organizations.id', $organization->id)
+            ->wherePivot('status', 'active')
+            ->first();
+
+        // Get the user's role in this organization.
+        $role = $membership?->pivot?->role;
+
+        // Only the owner and admin can delete properties.
+        $canDelete = in_array(
+            $role,
+            ['organization_owner', 'admin'],
+            true
+        );
+
+        // Owner, admin and manager can manage property ownership.
+        $canManageOwners = in_array(
+            $role,
+            ['organization_owner', 'admin', 'manager'],
+            true
+        );
+
+        // Retrieve owners who belong to this organization
+        // and have not yet been assigned to this property.
+        $availableOwners = $canManageOwners
+
+            ? Owner::query()
+                ->where('organization_id', $organization->id)
+                ->whereDoesntHave('propertyOwners', function ($query) use ($property) {
+                    $query->where('property_id', $property->id);
+                })
+                ->orderBy('full_name')
+                ->get()
+            : collect();
+
+        // Send the property and ownership information to React.
         return Inertia::render('properties/show', [
             'property' => $property,
+            'canDelete' => $canDelete,
+            'canManageOwners' => $canManageOwners,
+            'availableOwners' => $availableOwners,
         ]);
     }
 
@@ -276,6 +330,8 @@ abort_unless($user instanceof User, 403);
             'admin',
         ]);
 
+        // Find the property to delete, ensuring it belongs to the current organization and that the user has permission to delete it.
+
         $property = $this->findProperty($request, $property);
 
         try {
@@ -285,6 +341,8 @@ abort_unless($user instanceof User, 403);
                 'property' => 'This property cannot be deleted because it has related records. Please remove or resolve those records first.',
             ]);
         }
+
+        // Redirect back to the properties index with a success message.
 
         return redirect()
             ->route('properties.index')

@@ -15,7 +15,7 @@ class Tenancy extends Model
         'move_in_date',
         'move_out_date',
         'monthly_rent',
-        'security_depos',
+        'security_deposit',
         'status',
         'notes',
     ];

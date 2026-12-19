@@ -5,6 +5,10 @@ use Inertia\Inertia;
 use App\Http\Controllers\organization\OnboardingController;
 use App\Http\Controllers\subscription\SubscriptionPlanController;
 use App\Http\Controllers\PropertyController;
+use App\Http\Controllers\PropertyOwnerController;
+use App\Http\Controllers\UnitController;
+use App\Http\Controllers\OwnerController;
+use App\Http\Controllers\TenantController;
 
 Route::get('/', function () {
     return Inertia::render('welcome');
@@ -47,6 +51,33 @@ Route::middleware(['auth'])->group(function () {
             // Resource route for managing properties, accessible only to organizations with an active subscription or valid trial.
 
             Route::resource('properties', PropertyController::class);
+
+            Route::post(
+                'properties/{property}/owners',
+                [PropertyOwnerController::class, 'store']
+            )->name('properties.owners.store');
+
+            Route::put(
+                'properties/{property}/owners/{propertyOwner}',
+                [PropertyOwnerController::class, 'update']
+            )->name('properties.owners.update');
+
+            Route::delete(
+                'properties/{property}/owners/{propertyOwner}',
+                [PropertyOwnerController::class, 'destroy']
+            )->name('properties.owners.destroy');
+
+            // Resource route for managing units, accessible only to organizations with an active subscription or valid trial.
+
+            Route::resource('units', UnitController::class);
+
+            // Resource route for managing owners, accessible only to organizations with an active subscription or valid trial.
+
+            Route::resource('owners', OwnerController::class);
+
+            // Resource route for managing tenants, accessible only to organizations with an active subscription or valid trial.
+
+            Route::resource('tenants', TenantController::class);
 
         });
 

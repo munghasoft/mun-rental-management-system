@@ -10,9 +10,6 @@ class PropertyOwner extends Model
     protected $fillable = [
         'property_id',
         'owner_id',
-        'owner_name',
-        'phone',
-        'email',
         'ownership_percentage',
         'ownership_start_date',
         'ownership_end_date',

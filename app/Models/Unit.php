@@ -5,21 +5,17 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Override;
 
 class Unit extends Model
 {
-    //
-
     protected $fillable = [
-        'organizatipn_id',
         'property_id',
         'unit_number',
         'monthly_rent',
         'status',
     ];
 
-    protected function casts()
+    protected function casts(): array
     {
         return [
             'monthly_rent' => 'decimal:2',
@@ -36,18 +32,19 @@ class Unit extends Model
         return $this->belongsTo(Property::class);
     }
 
-    public function tenants(): HasMany
-    {
-        return $this->hasMany(Tenant::class);
-    }
     public function tenancies(): HasMany
     {
-        return $this->hasMany(Tenant::class);
+        return $this->hasMany(Tenancy::class);
+    }
+
+    public function meterReadings(): HasMany
+    {
+        return $this->hasMany(MeterReading::class);
     }
 
     public function meterReadingAllocations(): HasMany
     {
-        return $this->hasMany(MeterReading::class);
+        return $this->hasMany(MeterReadingAllocation::class);
     }
 
     public function meters(): HasMany

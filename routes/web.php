@@ -9,6 +9,8 @@ use App\Http\Controllers\PropertyOwnerController;
 use App\Http\Controllers\UnitController;
 use App\Http\Controllers\OwnerController;
 use App\Http\Controllers\TenantController;
+use App\Http\Controllers\TenancyController;
+use App\Http\Controllers\InvoiceController;
 
 Route::get('/', function () {
     return Inertia::render('welcome');
@@ -78,6 +80,22 @@ Route::middleware(['auth'])->group(function () {
             // Resource route for managing tenants, accessible only to organizations with an active subscription or valid trial.
 
             Route::resource('tenants', TenantController::class);
+
+
+            Route::get('/tenancies', [TenancyController::class, 'index'])
+                ->name('tenancies.index');
+
+            Route::get('/tenancies/{tenancy}', [TenancyController::class, 'show'])
+                ->name('tenancies.show');
+
+            Route::post('/tenancies/{tenancy}/end', [TenancyController::class, 'end'])
+                ->name('tenancies.end');
+
+            Route::post('/tenancies/{tenancy}/transfer', [TenancyController::class, 'transfer'])->name('tenancies.transfer');
+
+            // Invoice management.
+            Route::resource('invoices', InvoiceController::class)
+                ->only(['index', 'show']);
 
         });
 

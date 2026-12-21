@@ -13,6 +13,8 @@ class Tenancy extends Model
         'tenant_id',
         'unit_id',
         'move_in_date',
+        'rent_start_date',
+        'rent_months',
         'move_out_date',
         'monthly_rent',
         'security_deposit',
@@ -24,6 +26,7 @@ class Tenancy extends Model
     {
         return [
             'move_in_date' => 'date',
+            'rent_start_date' => 'date',
             'move_out_date' => 'date',
             'monthly_rent' => 'decimal:2',
             'security_deposit' => 'decimal:2',

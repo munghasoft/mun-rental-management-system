@@ -8,8 +8,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Invoice extends Model
 {
-    //
-
     protected $fillable = [
         'tenant_id',
         'tenancy_id',
@@ -17,13 +15,15 @@ class Invoice extends Model
         'invoice_number',
         'billing_month',
         'billing_year',
+        'billing_period_start',
+        'billing_period_end',
         'rent_amount',
         'water_amount',
         'garbage_fee',
         'security_fee',
         'other_charges',
         'total_amount',
-        'amout_paid',
+        'amount_paid',
         'balance_due',
         'due_date',
         'status',
@@ -38,11 +38,13 @@ class Invoice extends Model
             'water_amount' => 'decimal:2',
             'garbage_fee' => 'decimal:2',
             'security_fee' => 'decimal:2',
-            'ohther_charges' => 'decimal:2',
+            'other_charges' => 'decimal:2',
             'total_amount' => 'decimal:2',
             'amount_paid' => 'decimal:2',
             'balance_due' => 'decimal:2',
-            'due_date' => 'decimal:2',
+            'due_date' => 'date',
+            'billing_period_start' => 'date',
+            'billing_period_end' => 'date',
         ];
     }
 
@@ -69,5 +71,10 @@ class Invoice extends Model
     public function items(): HasMany
     {
         return $this->hasMany(InvoiceItem::class);
+    }
+
+    public function allocations(): HasMany
+    {
+        return $this->hasMany(PaymentAllocation::class);
     }
 }

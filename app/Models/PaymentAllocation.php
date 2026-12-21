@@ -11,7 +11,7 @@ class PaymentAllocation extends Model
     protected $fillable = [
         'payment_id',
         'invoice_id',
-        'allocation_amount',
+        'allocated_amount',
     ];
 
     protected function casts(): array

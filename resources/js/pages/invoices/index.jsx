@@ -11,7 +11,18 @@ function formatMoney(amount) {
 function formatDate(date) {
     if (!date) return '—';
 
-    return new Date(`${date}T00:00:00`).toLocaleDateString('en-GB', {
+    // Extract the date portion from the value returned by Laravel.
+    const dateOnly = String(date).slice(0, 10);
+
+    // Convert it into a JavaScript date.
+    const parsedDate = new Date(`${dateOnly}T00:00:00`);
+
+    // Return a dash if the date is invalid.
+    if (Number.isNaN(parsedDate.getTime())) {
+        return '—';
+    }
+
+    return parsedDate.toLocaleDateString('en-GB', {
         day: 'numeric',
         month: 'short',
         year: 'numeric',
@@ -29,7 +40,7 @@ function getStatusStyle(status) {
     return styles[status] || 'bg-[#29485B] text-[#A8BBC8]';
 }
 
-export default function Index({ invoices }) {
+export default function Index({invoices, properties = [], filters = {},}) {
     
     const invoiceList = invoices.data || [];
 
@@ -48,6 +59,135 @@ export default function Index({ invoices }) {
                     <p className="mt-1 text-sm text-[#A8BBC8]">
                         View rent invoices and outstanding tenant balances.
                     </p>
+                </div>
+
+
+                {/* Invoice search and filters */}
+
+                <div className="mb-6 rounded-xl border border-[#29485B] bg-[#1D3A4D] p-5">
+
+                    <form
+                        method="GET"
+                        action={route('invoices.index')}
+                        className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+                    >
+
+                        {/* Search */}
+                        <div>
+                            <label className="mb-2 block text-sm font-medium text-[#A8BBC8]">
+                                Search invoices
+                            </label>
+
+                            <input
+                                type="text"
+                                name="search"
+                                defaultValue={filters.search || ''}
+                                placeholder="Invoice number, tenant name or phone"
+                                className="w-full rounded-lg border border-[#29485B] bg-[#142B3B] px-4 py-2.5 text-sm text-white placeholder:text-[#A8BBC8] focus:border-teal-600 focus:outline-none"
+                            />
+                        </div>
+
+                        {/* Property filter */}
+                        <div>
+                            <label className="mb-2 block text-sm font-medium text-[#A8BBC8]">
+                                Property
+                            </label>
+
+                            <select
+                                name="property_id"
+                                defaultValue={filters.property_id || ''}
+                                className="w-full rounded-lg border border-[#29485B] bg-[#142B3B] px-4 py-2.5 text-sm text-white focus:border-teal-600 focus:outline-none"
+                            >
+                                <option value="">All properties</option>
+
+                                {properties.map((property) => (
+                                    <option key={property.id} value={property.id}>
+                                        {property.name}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+
+                        {/* Invoice status */}
+                        <div>
+                            <label className="mb-2 block text-sm font-medium text-[#A8BBC8]">
+                                Payment status
+                            </label>
+
+                            <select
+                                name="status"
+                                defaultValue={filters.status || ''}
+                                className="w-full rounded-lg border border-[#29485B] bg-[#142B3B] px-4 py-2.5 text-sm text-white focus:border-teal-600 focus:outline-none"
+                            >
+                                <option value="">All statuses</option>
+                                <option value="unpaid">Unpaid</option>
+                                <option value="partially_paid">Partially paid</option>
+                                <option value="paid">Paid</option>
+                                <option value="overdue">Overdue</option>
+                                <option value="cancelled">Cancelled</option>
+                            </select>
+                        </div>
+
+                        {/* Billing month */}
+                        <div>
+                            <label className="mb-2 block text-sm font-medium text-[#A8BBC8]">
+                                Billing month
+                            </label>
+
+                            <select
+                                name="billing_month"
+                                defaultValue={filters.billing_month || ''}
+                                className="w-full rounded-lg border border-[#29485B] bg-[#142B3B] px-4 py-2.5 text-sm text-white focus:border-teal-600 focus:outline-none"
+                            >
+                                <option value="">All months</option>
+
+                                {Array.from({ length: 12 }, (_, index) => (
+                                    <option key={index + 1} value={index + 1}>
+                                        {new Date(2000, index).toLocaleString('en', {
+                                            month: 'long',
+                                        })}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+
+                        {/* Billing year */}
+                        <div>
+                            <label className="mb-2 block text-sm font-medium text-[#A8BBC8]">
+                                Billing year
+                            </label>
+
+                            <input
+                                type="number"
+                                name="billing_year"
+                                min="2000"
+                                max="2100"
+                                defaultValue={filters.billing_year || ''}
+                                placeholder="e.g. 2026"
+                                className="w-full rounded-lg border border-[#29485B] bg-[#142B3B] px-4 py-2.5 text-sm text-white placeholder:text-[#A8BBC8] focus:border-teal-600 focus:outline-none"
+                            />
+                        </div>
+
+                        {/* Filter actions */}
+                        <div className="flex items-end gap-3">
+
+                            <button
+                                type="submit"
+                                className="rounded-lg bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-600"
+                            >
+                                Apply filters
+                            </button>
+
+                            <Link
+                                href={route('invoices.index')}
+                                className="rounded-lg border border-[#29485B] px-5 py-2.5 text-sm font-medium text-[#A8BBC8] transition hover:bg-[#142B3B] hover:text-white"
+                            >
+                                Clear
+                            </Link>
+
+                        </div>
+
+                    </form>
                 </div>
 
                 {/* Invoice table */}

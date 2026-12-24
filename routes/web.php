@@ -11,6 +11,7 @@ use App\Http\Controllers\OwnerController;
 use App\Http\Controllers\TenantController;
 use App\Http\Controllers\TenancyController;
 use App\Http\Controllers\InvoiceController;
+use App\Http\Controllers\PaymentController;
 
 Route::get('/', function () {
     return Inertia::render('welcome');
@@ -95,7 +96,44 @@ Route::middleware(['auth'])->group(function () {
 
             // Invoice management.
             Route::resource('invoices', InvoiceController::class)
-                ->only(['index', 'show']);
+             ->only(['index', 'show', 'edit', 'update']);
+
+             Route::post('invoices/{invoice}/cancel', [InvoiceController::class, 'cancel'])
+                ->name('invoices.cancel');
+
+            Route::get('invoices/{invoice}/pdf', [InvoiceController::class, 'downloadPdf'])
+                ->name('invoices.pdf');
+
+            Route::get('invoices/{invoice}/print', [InvoiceController::class, 'printInvoice'])->name('invoices.print');
+
+            // Payments management routes
+
+            Route::get('payments', [PaymentController::class, 'index'])
+                ->name('payments.index');
+
+            Route::get('payments/create', [PaymentController::class, 'create'])
+                ->name('payments.create');
+
+            Route::post('payments', [PaymentController::class, 'store'])
+                ->name('payments.store');
+
+            Route::get('payments/{payment}', [PaymentController::class, 'show'])
+                ->name('payments.show');
+
+            Route::get('payments/tenants/{tenant}/outstanding-invoices', [
+                PaymentController::class,
+                'outstandingInvoices',
+            ])->name('payments.outstanding-invoices');
+
+            Route::get('payments/{payment}/receipt/download', [
+                PaymentController::class,
+                'downloadReceipt',
+            ])->name('payments.receipt.download');
+
+            Route::get('payments/{payment}/receipt/print', [
+                PaymentController::class,
+                'printReceipt',
+            ])->name('payments.receipt.print');
 
         });
 

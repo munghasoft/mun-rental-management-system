@@ -15,3 +15,9 @@ Artisan::command('inspire', function () {
 Schedule::command('app:process-subscription-lifecycle')
     ->daily()
     ->withoutOverlapping();
+
+// Schedule rent invoice overdue processing to run daily.
+
+Schedule::command('app:process-overdue-invoices')
+    ->daily()
+    ->withoutOverlapping();

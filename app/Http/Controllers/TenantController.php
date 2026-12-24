@@ -91,6 +91,107 @@ class TenantController extends Controller
         return $query->findOrFail($tenantId);
     }
 
+    // Generate invoices
+
+    private function generateRentInvoices(
+        Organization $organization,
+        Tenant $tenant,
+        Tenancy $tenancy,
+        int $rentMonths
+    ): void {
+
+        // Get the agreed rent start date.
+        $rentStartDate = Carbon::parse($tenancy->rent_start_date);
+
+        // Get the agreed monthly rent.
+        $monthlyRent = (float) $tenancy->monthly_rent;
+
+        // Calculate the first day after the complete rent coverage period.
+        $nextPeriodStart = $rentStartDate->copy()
+            ->addMonthsNoOverflow($rentMonths);
+
+        // The final covered day is one day before the next period.
+        $periodEnd = $nextPeriodStart->copy()->subDay();
+
+        // Calculate the combined rent for all selected months.
+        $totalRent = number_format(
+            $monthlyRent * $rentMonths,
+            2,
+            '.',
+            ''
+        );
+
+        // Create ONE invoice covering the entire agreed rent period.
+        $invoice = new Invoice();
+
+        $invoice->organization_id = $organization->id;
+        $invoice->tenant_id = $tenant->id;
+        $invoice->tenancy_id = $tenancy->id;
+        $invoice->unit_id = $tenancy->unit_id;
+
+        $invoice->invoice_number = 'INV-' . strtoupper((string) Str::uuid());
+
+        // Use the starting billing month and year.
+        $invoice->billing_month = $rentStartDate->month;
+        $invoice->billing_year = $rentStartDate->year;
+
+        // Record the complete rent coverage period.
+        $invoice->billing_period_start = $rentStartDate->toDateString();
+        $invoice->billing_period_end = $periodEnd->toDateString();
+
+        // Record the combined rent amount.
+        $invoice->rent_amount = $totalRent;
+
+        $invoice->water_amount = 0;
+        $invoice->garbage_fee = 0;
+        $invoice->security_fee = 0;
+        $invoice->other_charges = 0;
+
+        $invoice->total_amount = $totalRent;
+        $invoice->amount_paid = 0;
+        $invoice->balance_due = $totalRent;
+
+        // Initial tenancy invoice is due at the beginning of the rent period.
+        $invoice->due_date = $rentStartDate->toDateString();
+
+        $invoice->status = 'unpaid';
+
+        $invoice->save();
+
+        // Create a separate rent item for each covered month.
+        for ($month = 0; $month < $rentMonths; $month++) {
+
+            // Calculate this month's starting date.
+            $itemStart = $rentStartDate->copy()
+                ->addMonthsNoOverflow($month);
+
+            // Calculate the next month's starting date.
+            $itemNextStart = $rentStartDate->copy()
+                ->addMonthsNoOverflow($month + 1);
+
+            // Calculate this month's final covered day.
+            $itemEnd = $itemNextStart->copy()->subDay();
+
+            // Create the monthly rent item.
+            $invoiceItem = new InvoiceItem();
+
+            $invoiceItem->organization_id = $organization->id;
+            $invoiceItem->invoice_id = $invoice->id;
+
+            $invoiceItem->description = 'Rent from '
+                . $itemStart->format('d M Y')
+                . ' to '
+                . $itemEnd->format('d M Y');
+
+            $invoiceItem->item_type = 'rent';
+            $invoiceItem->quantity = 1;
+            $invoiceItem->unit_price = $monthlyRent;
+            $invoiceItem->amount = $monthlyRent;
+
+            $invoiceItem->save();
+        }
+    }
+
     /**
      * Display the tenant listing.
      */
@@ -243,81 +344,17 @@ class TenantController extends Controller
 
             $tenancy->save();
 
-
-            // Get the agreed rent start date.
-            $rentStartDate = Carbon::parse($validated['rent_start_date']);
-
-            // Get the monthly rent directly from the database.
-            $monthlyRent = $unit->monthly_rent;
-
-            // Get the number of months selected during registration.
+            // Get the number of rent months selected during registration.
+            
             $rentMonths = (int) $validated['rent_months'];
 
-            // Generate one invoice for each monthly rent period.
-            for ($month = 0; $month < $rentMonths; $month++) {
-
-                // Calculate the beginning of this rent period.
-                $periodStart = $rentStartDate->copy()
-                    ->addMonthsNoOverflow($month);
-
-                // Calculate the beginning of the next rent period.
-                $nextPeriodStart = $rentStartDate->copy()
-                    ->addMonthsNoOverflow($month + 1);
-
-                // The current period ends one day before the next period.
-                $periodEnd = $nextPeriodStart->copy()->subDay();
-
-                // Create the rent invoice.
-                $invoice = new Invoice();
-
-                $invoice->organization_id = $organization->id;
-                $invoice->tenant_id = $tenant->id;
-                $invoice->tenancy_id = $tenancy->id;
-                $invoice->unit_id = $unit->id;
-
-                $invoice->invoice_number = 'INV-' . strtoupper((string) Str::uuid());
-
-                $invoice->billing_month = $periodStart->month;
-                $invoice->billing_year = $periodStart->year;
-
-                $invoice->billing_period_start = $periodStart->toDateString();
-                $invoice->billing_period_end = $periodEnd->toDateString();
-
-                $invoice->rent_amount = $monthlyRent;
-                $invoice->water_amount = 0;
-                $invoice->garbage_fee = 0;
-                $invoice->security_fee = 0;
-                $invoice->other_charges = 0;
-
-                $invoice->total_amount = $monthlyRent;
-                $invoice->amount_paid = 0;
-                $invoice->balance_due = $monthlyRent;
-
-                // Rent is due at the beginning of its agreed period.
-                $invoice->due_date = $periodStart->toDateString();
-
-                // Creating an invoice does not mean payment was received.
-                $invoice->status = 'unpaid';
-
-                $invoice->save();
-
-                // Create the rent item belonging to this invoice.
-                $invoiceItem = new InvoiceItem();
-
-                $invoiceItem->organization_id = $organization->id;
-                $invoiceItem->invoice_id = $invoice->id;
-                $invoiceItem->description = 'Rent from '
-                    . $periodStart->format('d M Y')
-                    . ' to '
-                    . $periodEnd->format('d M Y');
-
-                $invoiceItem->item_type = 'rent';
-                $invoiceItem->quantity = 1;
-                $invoiceItem->unit_price = $monthlyRent;
-                $invoiceItem->amount = $monthlyRent;
-
-                $invoiceItem->save();
-            }
+            // Generate one combined invoice covering all selected rent months.
+            $this->generateRentInvoices(
+                $organization,
+                $tenant,
+                $tenancy,
+                $rentMonths
+            );
 
             // Mark the unit as occupied after the tenancy and all initial invoices are saved.
             $unit->status = 'occupied';
@@ -610,81 +647,5 @@ class TenantController extends Controller
             ->with('success', 'Tenant deactivated successfully. Their rental history has been preserved.');
     }
 
-    private function generateRentInvoices(
-        Organization $organization,
-        Tenant $tenant,
-        Tenancy $tenancy,
-        int $rentMonths
-    ): void {
 
-        // Get the agreed rent start date.
-        $rentStartDate = Carbon::parse($tenancy->rent_start_date);
-
-        // Get the monthly rent from the tenancy record.
-        $monthlyRent = $tenancy->monthly_rent;
-
-        // Generate one invoice for every agreed rent month.
-        for ($month = 0; $month < $rentMonths; $month++) {
-
-            // Calculate the beginning of this rent period.
-            $periodStart = $rentStartDate->copy()
-                ->addMonthsNoOverflow($month);
-
-            // Calculate the beginning of the next rent period.
-            $nextPeriodStart = $rentStartDate->copy()
-                ->addMonthsNoOverflow($month + 1);
-
-            // End this period one day before the next period begins.
-            $periodEnd = $nextPeriodStart->copy()->subDay();
-
-            // Create the invoice.
-            $invoice = new Invoice();
-
-            $invoice->organization_id = $organization->id;
-            $invoice->tenant_id = $tenant->id;
-            $invoice->tenancy_id = $tenancy->id;
-            $invoice->unit_id = $tenancy->unit_id;
-
-            $invoice->invoice_number = 'INV-' . strtoupper((string) Str::uuid());
-
-            $invoice->billing_month = $periodStart->month;
-            $invoice->billing_year = $periodStart->year;
-
-            $invoice->billing_period_start = $periodStart->toDateString();
-            $invoice->billing_period_end = $periodEnd->toDateString();
-
-            $invoice->rent_amount = $monthlyRent;
-            $invoice->water_amount = 0;
-            $invoice->garbage_fee = 0;
-            $invoice->security_fee = 0;
-            $invoice->other_charges = 0;
-
-            $invoice->total_amount = $monthlyRent;
-            $invoice->amount_paid = 0;
-            $invoice->balance_due = $monthlyRent;
-
-            $invoice->due_date = $periodStart->toDateString();
-            $invoice->status = 'unpaid';
-
-            $invoice->save();
-
-            // Create the rent item belonging to this invoice.
-            $invoiceItem = new InvoiceItem();
-
-            $invoiceItem->organization_id = $organization->id;
-            $invoiceItem->invoice_id = $invoice->id;
-
-            $invoiceItem->description = 'Rent from '
-                . $periodStart->format('d M Y')
-                . ' to '
-                . $periodEnd->format('d M Y');
-
-            $invoiceItem->item_type = 'rent';
-            $invoiceItem->quantity = 1;
-            $invoiceItem->unit_price = $monthlyRent;
-            $invoiceItem->amount = $monthlyRent;
-
-            $invoiceItem->save();
-        }
-    }
 }

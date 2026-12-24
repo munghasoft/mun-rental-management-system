@@ -45,6 +45,8 @@ class Invoice extends Model
             'due_date' => 'date',
             'billing_period_start' => 'date',
             'billing_period_end' => 'date',
+            'cancelled_at' => 'datetime',
+            'cancellation_reason' => 'string',
         ];
     }
 

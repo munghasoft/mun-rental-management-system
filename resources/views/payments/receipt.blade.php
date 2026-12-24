@@ -1,0 +1,211 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+
+    <title>Payment Receipt</title>
+
+    <style>
+        @page {
+            margin: 35px;
+        }
+
+        body {
+            font-family: DejaVu Sans, sans-serif;
+            color: #263746;
+            font-size: 12px;
+        }
+
+        .header {
+            border-bottom: 2px solid #0F766E;
+            padding-bottom: 18px;
+            margin-bottom: 25px;
+        }
+
+        .brand {
+            font-size: 23px;
+            font-weight: bold;
+            color: #0F766E;
+        }
+
+        .receipt-label {
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 5px;
+        }
+
+        .receipt-number {
+            font-size: 18px;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: bold;
+            margin-top: 25px;
+            margin-bottom: 12px;
+            color: #0F766E;
+        }
+
+        .details-table,
+        .allocations-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .details-table td {
+            padding: 9px 7px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .details-table td:first-child {
+            width: 38%;
+            color: #64748b;
+        }
+
+        .allocations-table th {
+            background: #0F766E;
+            color: white;
+            padding: 10px 8px;
+            text-align: left;
+        }
+
+        .allocations-table td {
+            padding: 10px 8px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .amount {
+            font-size: 23px;
+            font-weight: bold;
+            color: #0F766E;
+            margin-top: 12px;
+        }
+
+        .right {
+            text-align: right;
+        }
+
+        .footer {
+            margin-top: 35px;
+            padding-top: 15px;
+            border-top: 1px solid #e2e8f0;
+            text-align: center;
+            color: #64748b;
+            font-size: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <div class="brand">MUNRENTA</div>
+
+        <div class="receipt-label">PAYMENT RECEIPT</div>
+
+        <div class="receipt-number">
+            {{ $payment->receipt_number }}
+        </div>
+    </div>
+
+    <div class="amount">
+        UGX {{ number_format((float) $payment->amount, 2) }}
+    </div>
+
+    <div class="section-title">Payment Information</div>
+
+    <table class="details-table">
+        <tr>
+            <td>Payment Date</td>
+            <td>{{ $payment->paid_at?->format('d M Y, h:i A') ?? '—' }}</td>
+        </tr>
+
+        <tr>
+            <td>Payment Method</td>
+            <td>{{ ucwords(str_replace('_', ' ', $payment->payment_method)) }}</td>
+        </tr>
+
+        <tr>
+            <td>Transaction Reference</td>
+            <td>{{ $payment->transaction_reference ?: '—' }}</td>
+        </tr>
+
+        <tr>
+            <td>Payment Status</td>
+            <td>{{ ucfirst($payment->status) }}</td>
+        </tr>
+    </table>
+
+    <div class="section-title">Tenant Information</div>
+
+    <table class="details-table">
+        <tr>
+            <td>Tenant Name</td>
+            <td>{{ $payment->tenant?->full_name ?? '—' }}</td>
+        </tr>
+
+        <tr>
+            <td>Phone Number</td>
+            <td>{{ $payment->tenant?->phone ?? '—' }}</td>
+        </tr>
+    </table>
+
+    <div class="section-title">Invoice Allocations</div>
+
+    <table class="allocations-table">
+        <thead>
+            <tr>
+                <th>Invoice Number</th>
+                <th>Property</th>
+                <th>Unit</th>
+                <th class="right">Allocated Amount</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @forelse ($payment->allocations as $allocation)
+                <tr>
+                    <td>{{ $allocation->invoice?->invoice_number ?? '—' }}</td>
+
+                    <td>{{ $allocation->invoice?->unit?->property?->name ?? '—' }}</td>
+
+                    <td>{{ $allocation->invoice?->unit?->unit_number ?? '—' }}</td>
+
+                    <td class="right">
+                        UGX {{ number_format((float) $allocation->allocated_amount, 2) }}
+                    </td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="4">No invoice allocations found.</td>
+                </tr>
+            @endforelse
+        </tbody>
+    </table>
+
+    <div class="section-title">
+        Total Amount Allocated:
+        UGX {{ number_format(
+            (float) $payment->allocations->sum('allocated_amount'),
+            2
+        ) }}
+    </div>
+
+    @if ($payment->notes)
+        <div class="section-title">Notes</div>
+        <p>{{ $payment->notes }}</p>
+    @endif
+
+    <div class="footer">
+        Thank you for your payment.
+
+        <br><br>
+
+        Generated by Mun Rental Property Management System.
+    </div>
+
+</body>
+</html>

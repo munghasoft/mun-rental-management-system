@@ -1,5 +1,6 @@
 import AppLayout from '@/layouts/app-layout';
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, useForm } from '@inertiajs/react';
+import { useState } from 'react';
 
 function formatMoney(amount) {
     return Number(amount || 0).toLocaleString('en-UG', {
@@ -36,15 +37,33 @@ function getStatusStyle(status) {
         partially_paid: 'bg-amber-500/10 text-amber-400',
         overdue: 'bg-red-500/10 text-red-400',
         unpaid: 'bg-[#29485B] text-[#A8BBC8]',
+        cancelled: 'bg-red-500/10 text-red-400',
     };
 
     return styles[status] || 'bg-[#29485B] text-[#A8BBC8]';
 }
 
-export default function Show({ invoice }) {
+export default function Show({ invoice, canEdit, canCancel }) {
+
     const payments = (invoice.allocations || []).filter(
         (allocation) => allocation.payment?.status === 'completed'
     );
+
+    const [showCancelForm, setShowCancelForm] = useState(false);
+
+    const cancellationForm = useForm({
+        cancellation_reason: '',
+    });
+
+    function cancelInvoice(event) {
+        event.preventDefault();
+
+        cancellationForm.post(route('invoices.cancel', invoice.id), {
+            onSuccess: () => {
+                setShowCancelForm(false);
+            },
+        });
+    }
 
     return (
         <AppLayout>
@@ -71,10 +90,167 @@ export default function Show({ invoice }) {
                         </p>
                     </div>
 
-                    <span className={`w-fit rounded-full px-4 py-2 text-sm font-medium capitalize ${getStatusStyle(invoice.status)}`}>
-                        {invoice.status.replace('_', ' ')}
-                    </span>
+                    <div className="flex flex-wrap items-center gap-3">
+
+                        <span className={`w-fit rounded-full px-4 py-2 text-sm font-medium capitalize ${getStatusStyle(invoice.status)}`}>
+                            {invoice.status.replace('_', ' ')}
+                        </span>
+
+                        {canEdit && (
+                            <Link
+                                href={route('invoices.edit', invoice.id)}
+                                className="rounded-lg bg-[#0F766E] px-4 py-2 text-sm font-medium text-white transition hover:bg-teal-700"
+                            >
+                                <i className="bx bx-edit-alt mr-2"></i>
+                                Edit Invoice
+                            </Link>
+                        )}
+
+                        {/* Download invoice */}
+
+                        <a
+                            href={route('invoices.pdf', invoice.id)}
+                            className="inline-flex items-center gap-2 rounded-lg bg-teal-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-teal-500"
+                        >
+                            <i className="bx bx-download text-lg"></i>
+                            Download PDF
+                        </a>
+
+                        {/* Print invoice */}
+                        
+                        <a
+                            href={route('invoices.print', invoice.id)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-2 rounded-lg border border-[#29485B] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#1D3A4D]">
+
+                            <i className="bx bx-printer text-lg"></i>
+                            Print Invoice
+                        </a>
+
+                        {canCancel && (
+                            <button
+                                type="button"
+                                onClick={() => setShowCancelForm(!showCancelForm)}
+                                className="rounded-lg border border-red-500/40 px-4 py-2 text-sm font-medium text-red-400 transition hover:bg-red-500/10"
+                            >
+                                <i className="bx bx-x-circle mr-2"></i>
+                                Cancel Invoice
+                            </button>
+                        )}
+
+                        
+                    </div>
                 </div>
+
+                {/* cancel invoice form */}
+                
+                {showCancelForm && canCancel && (
+
+                    <form
+                        onSubmit={cancelInvoice}
+                        className="rounded-xl border border-red-500/30 bg-[#1D3A4D] p-5"
+                    >
+                        <h2 className="text-lg font-semibold text-red-400">
+                            Confirm Invoice Cancellation
+                        </h2>
+
+                        <p className="mt-2 text-sm text-[#A8BBC8]">
+                            You are about to cancel invoice {invoice.invoice_number}.
+                            This action will preserve the invoice record but mark it as cancelled.
+                        </p>
+
+                        <div className="mt-4">
+                            <label
+                                htmlFor="cancellation_reason"
+                                className="mb-2 block text-sm font-medium text-white"
+                            >
+                                Reason for cancellation
+                            </label>
+
+                            <textarea
+                                id="cancellation_reason"
+                                value={cancellationForm.data.cancellation_reason}
+                                onChange={(event) =>
+                                    cancellationForm.setData(
+                                        'cancellation_reason',
+                                        event.target.value
+                                    )
+                                }
+                                rows="3"
+                                maxLength="500"
+                                required
+                                placeholder="Explain why this invoice is being cancelled..."
+                                className="w-full rounded-lg border border-[#29485B] bg-[#142B3B] p-3 text-sm text-white outline-none focus:border-teal-500"
+                            />
+
+                            {cancellationForm.errors.cancellation_reason && (
+                                <p className="mt-2 text-sm text-red-400">
+                                    {cancellationForm.errors.cancellation_reason}
+                                </p>
+                            )}
+
+                            {cancellationForm.errors.invoice && (
+                                <p className="mt-2 text-sm text-red-400">
+                                    {cancellationForm.errors.invoice}
+                                </p>
+                            )}
+                        </div>
+
+                        <div className="mt-4 flex flex-wrap gap-3">
+                            <button
+                                type="submit"
+                                disabled={cancellationForm.processing}
+                                className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                                {cancellationForm.processing
+                                    ? 'Cancelling...'
+                                    : 'Confirm Cancellation'}
+                            </button>
+
+                            <button
+                                type="button"
+                                onClick={() => setShowCancelForm(false)}
+                                className="rounded-lg border border-[#29485B] px-4 py-2 text-sm font-medium text-[#A8BBC8] hover:bg-[#29485B]"
+                            >
+                                Keep Invoice
+                            </button>
+                        </div>
+                    </form>
+                )}
+
+
+                {invoice.status === 'cancelled' && (
+                    <div className="rounded-xl border border-red-500/30 bg-red-500/5 p-5">
+                        <div className="flex items-center gap-2">
+                            <i className="bx bx-info-circle text-xl text-red-400"></i>
+
+                            <h2 className="text-lg font-semibold text-red-400">
+                                Invoice Cancelled
+                            </h2>
+                        </div>
+
+                        <div className="mt-4 space-y-3">
+                            <div>
+                                <p className="text-sm text-[#A8BBC8]">
+                                    Cancellation Date
+                                </p>
+                                <p className="mt-1 font-medium text-white">
+                                    {formatDate(invoice.cancelled_at)}
+                                </p>
+                            </div>
+
+                            <div>
+                                <p className="text-sm text-[#A8BBC8]">
+                                    Cancellation Reason
+                                </p>
+                                <p className="mt-1 text-white">
+                                    {invoice.cancellation_reason || 'No reason provided'}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                )}
 
                 {/* Invoice summary */}
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">

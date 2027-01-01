@@ -15,13 +15,13 @@ class Expense extends Model
         'recorded_by',
         'expense_number',
         'category',
-        'descriptionn',
+        'description',
         'vendor_name',
         'amount',
         'payment_method',
         'receipt_reference',
         'expense_date',
-        'payment_satus',
+        'payment_status',
     ];
 
     protected function casts(): array
@@ -52,7 +52,7 @@ class Expense extends Model
         return $this->belongsTo(User::class, 'recorded_by');
     }
 
-    public function payment(): HasMany
+    public function payments(): HasMany
     {
         return $this->hasMany(ExpensePayment::class);
     }

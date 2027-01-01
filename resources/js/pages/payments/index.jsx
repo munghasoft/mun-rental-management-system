@@ -307,6 +307,7 @@ export default function Index({ payments, properties, filters, canManage }) {
                                             <th className="px-5 py-4 font-medium">Payment Method</th>
                                             <th className="px-5 py-4 font-medium">Payment Date</th>
                                             <th className="px-5 py-4 font-medium">Status</th>
+                                            <th className="px-5 py-4 font-medium text-right">Actions</th>
                                         </tr>
                                     </thead>
 
@@ -345,6 +346,15 @@ export default function Index({ payments, properties, filters, canManage }) {
                                                     <span className={`rounded-full px-3 py-1 text-xs font-medium ${statusStyle(payment.status)}`}>
                                                         {payment.status}
                                                     </span>
+                                                </td>
+                                                <td className="px-5 py-4 text-right">
+                                                    <Link
+                                                        href={route('payments.show', payment.id)}
+                                                        className="inline-flex items-center gap-2 rounded-lg border border-[#29485B] px-3 py-2 text-xs font-semibold text-teal-400 transition hover:bg-[#142B3B] hover:text-teal-300"
+                                                    >
+                                                        <i className="bx bx-show text-base"></i>
+                                                        View
+                                                    </Link>
                                                 </td>
                                             </tr>
                                         ))}
@@ -397,6 +407,16 @@ export default function Index({ payments, properties, filters, canManage }) {
                                                     {formatDate(payment.paid_at)}
                                                 </p>
                                             </div>
+                                        </div>
+
+                                        <div className="mt-4 border-t border-[#29485B] pt-3">
+                                            <Link
+                                                href={route('payments.show', payment.id)}
+                                                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-600"
+                                            >
+                                                <i className="bx bx-show text-lg"></i>
+                                                View Payment
+                                            </Link>
                                         </div>
                                     </div>
                                 ))}

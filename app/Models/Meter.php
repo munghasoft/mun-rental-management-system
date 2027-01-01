@@ -16,6 +16,7 @@ class Meter extends Model
         'meter_number',
         'meter_type',
         'meter_scope',
+        'reading_method',
         'status',
         'installation_date',
         'notes',

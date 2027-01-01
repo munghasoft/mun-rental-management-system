@@ -26,7 +26,7 @@ class PropertyUtilityBill extends Model
         return [
             'billing_month' => 'integer',
             'billing_year' => 'integer',
-            'total_unit_consumed' => 'decimal:3',
+            'total_units_consumed' => 'decimal:3',
             'rate_per_unit' => 'decimal:2',
             'total_amount' => 'decimal:2',
         ];
@@ -42,12 +42,12 @@ class PropertyUtilityBill extends Model
         return $this->belongsTo(Property::class);
     }
 
-    public function propertyUtilityBillingReadings(): HasMany
+   public function readings(): HasMany
     {
         return $this->hasMany(PropertyUtilityBillReading::class);
     }
 
-    public function utiliyBillAllocations(): HasMany
+    public function allocations(): HasMany
     {
         return $this->hasMany(UtilityBillAllocation::class);
     }

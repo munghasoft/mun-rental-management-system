@@ -28,7 +28,7 @@ class ExpenseCategory extends Model
         return $this->belongsTo(Organization::class);
     }
 
-    public function expense(): HasMany
+    public function expenses(): HasMany
     {
         return $this->hasMany(Expense::class);
     }

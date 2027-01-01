@@ -28,6 +28,12 @@ class Organization extends Model
         ];
     }
 
+    // Properties belonging to this organization
+    public function properties(): HasMany
+    {
+        return $this->hasMany(Property::class);
+    }
+
     public function expenseCategories(): HasMany
     {
         return $this->hasMany(ExpenseCategory::class);

@@ -80,9 +80,30 @@ const mainNavGroups = [
                 icon: 'bx-money',
             },
             {
-                title: 'Utilities',
-                url: '/utilities',
-                icon: 'bx-water',
+                title: 'Expense Categories',
+                url: '/expense-categories',
+                icon: 'bx-category',
+            },
+        ],
+    },
+    // Utilities Management
+    {
+        title: 'Utilities',
+        items: [
+            {
+                title: 'Meters',
+                url: '/meters',
+                icon: 'bx-tachometer',
+            },
+            {
+                title: 'Utility Rates',
+                url: '/utility-rates',
+                icon: 'bx bx-money',
+            },
+            {
+                title: 'Meter Readings',
+                url: '/meter-readings',
+                icon: 'bx-clipboard',
             },
         ],
     },

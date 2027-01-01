@@ -10,12 +10,8 @@ class MeterReading extends Model
 {
     //
     protected $fillable = [
-        'property_id',
         'meter_id',
-        'unit_id',
         'recorded_by',
-        'meter_number',
-        'meter_type',
         'previous_reading',
         'current_reading',
         'units_consumed',
@@ -46,14 +42,6 @@ class MeterReading extends Model
         return $this->belongsTo(Organization::class);
     }
 
-    public function property(): BelongsTo
-    {
-        return $this->belongsTo(Property::class);
-    }
-    public function unit(): BelongsTo
-    {
-        return $this->belongsTo(Unit::class);
-    }
     public function recorder(): BelongsTo
     {
         return $this->belongsTo(User::class, 'recorded_by');

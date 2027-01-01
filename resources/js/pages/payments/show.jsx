@@ -59,7 +59,9 @@ export default function Show({ payment }) {
 
             <div className="min-h-screen bg-[#142B3B] px-4 py-6 text-white sm:px-6 lg:px-8">
 
+                
                 {/* Page heading */}
+                
                 <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <Link
@@ -78,7 +80,29 @@ export default function Show({ payment }) {
                             Receipt: {payment.receipt_number}
                         </p>
                     </div>
+
+                    {/* Receipt actions */}
+                    <div className="flex flex-wrap gap-3">
+                        <a
+                            href={route('payments.receipt.download', payment.id)}
+                            className="inline-flex items-center gap-2 rounded-lg bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-600"
+                        >
+                            <i className="bx bx-download text-lg"></i>
+                            Download Receipt
+                        </a>
+
+                        <a
+                            href={route('payments.receipt.print', payment.id)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-2 rounded-lg border border-[#29485B] bg-[#1D3A4D] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#29485B]"
+                        >
+                            <i className="bx bx-printer text-lg"></i>
+                            Print Receipt
+                        </a>
+                    </div>
                 </div>
+
 
                 {/* Payment summary */}
                 <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
